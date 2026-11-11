@@ -32,6 +32,22 @@ saves a static page, a blog article, user roles and a custom role through their 
 - When a form or a page of a package changes, `run.sh` (and `form.php`) must follow it.
 - CI runs it on push, daily and on demand, in both modes, with MariaDB.
 
+## Demo data
+`demo/` fills a created project with content, so its pages are not empty when they are tried: `data.php` (Czech
+texts in Texy: 12 articles in 3 categories with comments, 4 of them waiting for approval, 4 static pages, the roles
+`editor` and `moderator`, 3 user accounts with one password), `images/` (covers of the articles and images of the
+gallery, rendered from the own drawings of the compostrap demo, never photos of others) and `import.php`.
+- Run it in the root of the project after `bin/project-setup`; with Docker from the project directory:
+  `docker compose cp ../netis/demo server:/tmp/netis-demo` and
+  `docker compose exec -u www-data server php /tmp/netis-demo/import.php`.
+- It can be run again: an article or a page with the same slug, a user with the same e-mail, an existing role or
+  image is left as it is; a part whose table is missing (its package is not installed) is skipped. The first
+  administrator is the author of the articles. It deletes `temp/cache` at the end.
+- Dates are counted back from the day of the import. Images in the texts use the path the gallery copies
+  (`[* /upload/gallery/<file> *]`).
+- When a table or a column of a package changes, `data.php` and `import.php` must follow it. Never run it on a
+  production database: the accounts have a known password.
+
 ## Releases
 `node netis/tools/release.mjs` (run from the workspace with the drago-ex packages cloned next to netis):
 - without arguments it plans which packages need a release (shipped changes since the last tag), in dependency
