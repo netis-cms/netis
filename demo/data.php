@@ -96,7 +96,9 @@ return [
 
 	'roles' => [
 		'editor' => [
-			'description' => 'Redaktor',
+			'title' => 'Redaktor',
+			'description' => 'Píše a upravuje články, stránky a nahrává obrázky.',
+			'icon' => 'bi-pencil',
 			'privileges' => [
 				'Backend:Admin' => ['default'],
 				'Backend:Blog' => ['default', 'categories', 'edit'],
@@ -105,7 +107,9 @@ return [
 			],
 		],
 		'moderator' => [
-			'description' => 'Správce komentářů',
+			'title' => 'Správce komentářů',
+			'description' => 'Schvaluje a maže komentáře blogu.',
+			'icon' => 'bi-chat-dots',
 			'privileges' => [
 				'Backend:Blog' => ['default', 'categories', 'approveComment', 'deleteComment'],
 			],

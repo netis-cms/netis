@@ -60,7 +60,7 @@ if ($has('roles') && $has('role_privileges')) {
 			continue;
 		}
 
-		$db->query('INSERT INTO [roles] %v', ['name' => $name, 'description' => $role['description']]);
+		$db->query('INSERT INTO [roles] %v', ['name' => $name, 'title' => $role['title'], 'description' => $role['description'], 'icon' => $role['icon']]);
 		foreach ($role['privileges'] as $resource => $privileges) {
 			foreach ($privileges as $privilege) {
 				$db->query('INSERT IGNORE INTO [role_privileges] %v', ['role' => $name, 'resource' => $resource, 'privilege' => $privilege]);

@@ -272,8 +272,8 @@ grep -q 'Integration category' "$WORK/page.html" || { echo 'The article does not
 step "Permissions"
 # a custom role of project-permission, stored by name
 expect 200 'GET /admin/permission/roles' "$(request -L "$BASE/admin/permission/roles")"
-echo "POST role -> $(submit description name=moderator description='Comment moderator')"
-expect_same 'moderator' 'roles name' "$(sql_value "SELECT name FROM roles WHERE name = 'moderator'")"
+echo "POST role -> $(submit title name=moderator title='Comment moderator' icon=bi-chat-dots)"
+expect_same 'moderator,Comment moderator,bi-chat-dots,1' 'roles name,title,icon,active' 	"$(sql_value "SELECT CONCAT(name, ',', title, ',', icon, ',', active) FROM roles WHERE name = 'moderator'")"
 
 # the roles of a user are names in user_roles of project-auth; the edit shows the user readonly
 expect 200 'GET /admin/permission/users' "$(request -L "$BASE/admin/permission/users")"
@@ -284,10 +284,10 @@ echo "POST user roles -> $(submit userName 'roles[]=admin' 'roles[]=moderator')"
 expect_same 'admin,moderator' 'user_roles role' \
 	"$(sql_value "SELECT GROUP_CONCAT(role ORDER BY role) FROM user_roles WHERE user_id = $ADMIN_ID")"
 
-# the privileges offered come from the code: the moderator page of Backend:Blog lists approveComment with its
-# description from the acl.neon of the blog (permissionLabels)
-expect 200 'GET /admin/permission/permissions (moderator, Backend:Blog)' \
-	"$(request -L "$BASE/admin/permission/permissions?authorization-role=moderator&authorization-resource=Backend:Blog")"
+# the privileges offered come from the code: the offcanvas of the moderator role (opened from the roles grid) lists
+# approveComment of Backend:Blog with its description from the acl.neon of the blog (permissionLabels)
+expect 200 'GET permissions of a role (AJAX: moderator, Backend:Blog)' \
+	"$(ajax "$BASE/admin/permission/roles?do=roles-authorization-resource&roles-authorization-role=moderator&roles-authorization-resource=Backend:Blog")"
 grep -q 'approveComment' "$WORK/page.html" || { echo 'The privileges of the blog are not offered.'; exit 1; }
 grep -q 'Approving comments\|Schvalování komentářů' "$WORK/page.html" || { echo 'The descriptions of the privileges are missing.'; exit 1; }
 
