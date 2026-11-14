@@ -98,10 +98,9 @@ return [
 		'editor' => [
 			'title' => 'Redaktor',
 			'description' => 'Píše a upravuje články, stránky a nahrává obrázky.',
-			'icon' => 'bi-pencil',
 			'privileges' => [
 				'Backend:Admin' => ['default'],
-				'Backend:Blog' => ['default', 'categories', 'edit'],
+				'Backend:Blog' => ['default', 'edit'],
 				'Backend:Page' => ['default', 'edit'],
 				'Backend:Gallery' => ['default', 'upload'],
 			],
@@ -109,9 +108,8 @@ return [
 		'moderator' => [
 			'title' => 'Správce komentářů',
 			'description' => 'Schvaluje a maže komentáře blogu.',
-			'icon' => 'bi-chat-dots',
 			'privileges' => [
-				'Backend:Blog' => ['default', 'categories', 'approveComment', 'deleteComment'],
+				'Backend:Blog' => ['default', 'approveComment', 'deleteComment'],
 			],
 		],
 	],

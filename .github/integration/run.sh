@@ -272,8 +272,8 @@ grep -q 'Integration category' "$WORK/page.html" || { echo 'The article does not
 step "Permissions"
 # a custom role of project-permission, stored by name
 expect 200 'GET /admin/permission/roles' "$(request -L "$BASE/admin/permission/roles")"
-echo "POST role -> $(submit title name=moderator title='Comment moderator' icon=bi-chat-dots)"
-expect_same 'moderator,Comment moderator,bi-chat-dots,1' 'roles name,title,icon,active' 	"$(sql_value "SELECT CONCAT(name, ',', title, ',', icon, ',', active) FROM roles WHERE name = 'moderator'")"
+echo "POST role -> $(submit title name=moderator title='Comment moderator')"
+expect_same 'moderator,Comment moderator,1' 'roles name,title,active' 	"$(sql_value "SELECT CONCAT(name, ',', title, ',', active) FROM roles WHERE name = 'moderator'")"
 
 # the roles of a user are names in user_roles of project-auth; the edit shows the user readonly
 expect 200 'GET /admin/permission/users' "$(request -L "$BASE/admin/permission/users")"
