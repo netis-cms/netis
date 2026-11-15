@@ -216,9 +216,13 @@ for (const p of releasing) {
 
 	// Packagist keeps a version whose tag was deleted and never takes a new tag of the same number,
 	// so a version it knows is used up even when git has no such tag any more.
+	// The metadata of Composer leave out deleted versions, the page of the package lists them too.
 	const known = packagistVersions(p.name);
+	const page = run('curl', ['-fsSL', `https://packagist.org/packages/${p.name}?t=${Date.now()}`]);
 	if (known === null) blockers.push(`${p.dir}: ${p.name} is not on Packagist (submit it at packagist.org first)`);
-	else if (known.some(v => v.version === `v${p.version}`)) blockers.push(`${p.dir}: v${p.version} is already on Packagist, choose another version`);
+	else if (known.some(v => v.version === `v${p.version}`) || (page.ok && page.out.includes(`href="#v${p.version}"`))) {
+		blockers.push(`${p.dir}: v${p.version} is already on Packagist (maybe deleted there), choose another version`);
+	}
 }
 if (blockers.length) {
 	console.log('\nERROR Not released:');
