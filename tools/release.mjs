@@ -114,12 +114,13 @@ for (const name of [...requested.keys(), ...skip]) {
 	if (!packages.some(p => p.dir === name)) console.log(`WARN ${name} is not a releasable package of this workspace`);
 }
 
-// Dependencies first; packages that do not depend on each other keep alphabetical order.
+// Dependencies first (require-dev too, so the wave of a dependency is known before its dependents);
+// packages that do not depend on each other keep alphabetical order.
 const ordered = [];
 const visit = (p, stack = []) => {
 	if (ordered.includes(p)) return;
 	if (stack.includes(p)) throw new Error(`Dependency cycle: ${[...stack, p].map(x => x.dir).join(' -> ')}`);
-	for (const dep of plan.filter(d => p.requires.includes(d.name))) visit(dep, [...stack, p]);
+	for (const dep of plan.filter(d => p.requires.includes(d.name) || p.devRequires.includes(d.name))) visit(dep, [...stack, p]);
 	ordered.push(p);
 };
 plan.forEach(p => visit(p));
