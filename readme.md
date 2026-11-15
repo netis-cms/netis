@@ -56,3 +56,17 @@ docker compose exec -u www-data server php bin/project-setup
 ```
 
 The website runs on `http://127.0.0.1:8080`. All npm commands are listed in `package.json` of the project.
+
+## Demo Data
+
+To try the project with content, import the demo data after `bin/project-setup`, from the directory of the project:
+
+```bash
+docker compose cp "$(composer global config home)/vendor/netis-cms/netis/demo" server:/tmp/netis-demo
+docker compose exec -u www-data server php /tmp/netis-demo/import.php
+```
+
+It adds 12 articles in 3 categories with comments (some of them waiting for approval), 4 static pages, images in the
+gallery, the roles `editor` and `moderator` and 3 user accounts; the first administrator is the author of the
+articles. It can be run again: what already exists is left as it is. The demo accounts share one known password
+(`import.php` prints it), so never import the demo data into a production database.
