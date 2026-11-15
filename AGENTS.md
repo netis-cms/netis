@@ -55,8 +55,12 @@ gallery, rendered from the own drawings of the compostrap demo, never photos of 
   the new versions out;
 - `name=major|minor|patch|X.Y.Z` chooses a version, `--skip=a,b` leaves packages out;
 - `--publish` releases after checking that each package is committed, pushed and green in CI, and waits for
-  Packagist between dependent packages; `--wave` releases only the first wave.
-- Always ask the user before `--publish`; never reuse a version number.
+  Packagist between dependent packages; `--wave` releases only the first wave and prints the command for the next
+  one (exact versions of the packages still waiting: `major` would count from the tags just made).
+- A version number is never reused: Packagist keeps a version whose tag was deleted and ignores a new tag of the
+  same number, so `--publish` refuses a version Packagist already knows (e.g. translator 4.1.0 of an older, deleted
+  release) and a package Packagist does not know yet (submit a first release there before publishing).
+- Always ask the user before `--publish`.
 
 ## Commands
 ```bash

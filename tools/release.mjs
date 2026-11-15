@@ -9,7 +9,8 @@
 //
 // A wave is a set of packages whose drago-ex dependencies (require-dev too, CI installs it) are released already.
 // CI of a package stays red until its new dependencies are on Packagist, so a plan with new major versions or first
-// releases is published wave by wave: run the same command again once CI of the next wave is green.
+// releases is published wave by wave: run the command the script prints once CI of the next wave is green
+// (exact versions of the packages still waiting; a bump like `major` would count from the new tags).
 //
 // A package needs a release when files shipped to users changed since its last tag; CI, tests, readme, agent
 // guides and require-dev do not count. Release notes are drafted from the commit subjects into
@@ -196,6 +197,12 @@ if (problems.length) {
 // With --wave only the first wave is released; the next waves wait until their dependencies are on Packagist.
 const releasing = waveOnly ? ordered.filter(p => waveOf.get(p) === 1) : ordered;
 
+// Versions of a package on Packagist, or null when Packagist does not know the package.
+function packagistVersions(name) {
+	const res = run('curl', ['-fsSL', `https://repo.packagist.org/p2/${name}.json?t=${Date.now()}`]);
+	return res.ok ? JSON.parse(res.out).packages?.[name] ?? [] : null;
+}
+
 // Everything must be committed, pushed and green before anything is tagged.
 const blockers = [];
 for (const p of releasing) {
@@ -206,6 +213,12 @@ for (const p of releasing) {
 	const runs = run('gh', ['run', 'list', '-R', p.name, '--commit', git(p.dir, 'rev-parse', 'HEAD'), '--json', 'name,status,conclusion']);
 	const failed = runs.ok ? JSON.parse(runs.out || '[]').filter(r => r.status !== 'completed' || r.conclusion !== 'success') : [{ name: 'gh' }];
 	if (failed.length) blockers.push(`${p.dir}: CI not green (${failed.map(r => r.name).join(', ')})`);
+
+	// Packagist keeps a version whose tag was deleted and never takes a new tag of the same number,
+	// so a version it knows is used up even when git has no such tag any more.
+	const known = packagistVersions(p.name);
+	if (known === null) blockers.push(`${p.dir}: ${p.name} is not on Packagist (submit it at packagist.org first)`);
+	else if (known.some(v => v.version === `v${p.version}`)) blockers.push(`${p.dir}: v${p.version} is already on Packagist, choose another version`);
 }
 if (blockers.length) {
 	console.log('\nERROR Not released:');
@@ -213,14 +226,13 @@ if (blockers.length) {
 	process.exit(1);
 }
 
-const onPackagist = (name, version) => {
-	const res = run('curl', ['-fsSL', `https://repo.packagist.org/p2/${name}.json?t=${Date.now()}`]);
-	return res.ok && res.out.includes(`"version":"v${version}"`);
-};
+// The released version must be the commit of the new tag, not an older version of the same number.
+const onPackagist = (name, version, commit) =>
+	(packagistVersions(name) ?? []).some(v => v.version === `v${version}` && v.source?.reference === commit);
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const waitForPackagist = p => {
 	process.stdout.write(`   waiting for Packagist: ${p.name} v${p.version}`);
-	for (let attempt = 0; !onPackagist(p.name, p.version); attempt++) {
+	for (let attempt = 0; !onPackagist(p.name, p.version, git(p.dir, 'rev-parse', 'HEAD')); attempt++) {
 		if (attempt === 40) {
 			console.log(`\nERROR ${p.name} v${p.version} is not on Packagist after 10 minutes; continue later with the rest of the plan.`);
 			process.exit(1);
@@ -271,4 +283,11 @@ for (const p of next) {
 	failed.forEach(r => run('gh', ['run', 'rerun', String(r.databaseId), '-R', p.name]));
 	console.log(`   CI ${failed.length ? 'started again' : 'already green'}: ${p.dir}`);
 }
-console.log(`\nOK Released wave 1 (${releasing.length} packages). When CI of the next wave is green, run the same command again.`);
+// The versions of the released packages are used up: a bump like `major` would now count from the new tag.
+// The next command keeps the exact versions of the packages that are still waiting and the skips.
+const nextArgs = [
+	...ordered.filter(p => !releasing.includes(p) && requested.has(p.dir)).map(p => `${p.dir}=${p.version}`),
+	...args.filter(a => a.startsWith('--skip=')),
+];
+console.log(`\nOK Released wave 1 (${releasing.length} packages). When CI of the next wave is green, run:`
+	+ `\n  node netis/tools/release.mjs --publish --wave${nextArgs.length ? ' ' + nextArgs.join(' ') : ''}`);
