@@ -20,7 +20,7 @@ $lorem = <<<'TEXY'
 
 	Texty píšete v Texy, takže formátování zvládnete bez myši. Obrázek z galerie vložíte jedním kliknutím:
 
-	[* /upload/gallery/notebook.jpg *]
+	[* /upload/gallery/hory.jpg *]
 
 	> Dobrý redakční systém poznáte podle toho, že o něm při psaní nevíte.
 
@@ -77,7 +77,7 @@ $short = static fn(string $topic): string => <<<TEXY
 	2) napište to nejjednodušší řešení
 	3) ukažte ho někomu dalšímu
 
-	[* /upload/gallery/monitor.jpg *]
+	[* /upload/gallery/lesni-cesta.jpg *]
 
 	Shrnutí
 	=======
@@ -234,7 +234,7 @@ return [
 			'description' => 'Kdo za webem stojí a proč vznikl.',
 			'content' => "Jsme malý tým, který staví weby na **Nette** a věří, že dobrý základ ušetří polovinu práce.\n\n"
 				. "Co děláme\n=========\n\n- weby a administrace na míru\n- školení a konzultace\n- údržbu starších projektů\n\n"
-				. "[* /upload/gallery/notebook-tmavy.jpg *]\n\nChcete se zeptat na cokoli dalšího? Napište nám přes stránku \"Kontakt\":/kontakt.",
+				. "[* /upload/gallery/stare-mesto.jpg *]\n\nChcete se zeptat na cokoli dalšího? Napište nám přes stránku \"Kontakt\":/kontakt.",
 		],
 		[
 			'slug' => 'kontakt', 'title' => 'Kontakt', 'status' => 'published', 'menu' => 2,
