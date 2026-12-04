@@ -26,7 +26,7 @@ const root = process.env.DRAGO_WORKSPACE ?? path.dirname(netis);
 const notesDir = path.join(netis, 'temp', 'release-notes');
 
 // Never released by this script: retired, unfinished or not repositories of released packages.
-const skipped = new Set(['authorization', 'commerce', 'project-install', 'code-order', 'cms', 'project-test', 'netis']);
+const skipped = new Set(['authorization', 'commerce', 'component', 'project-backend-ui', 'project-install', 'code-order', 'cms', 'project-test', 'netis']);
 
 // Files that are not shipped to users, so changing them alone needs no release.
 const devOnly = file => /^(\.github\/|tests\/)/.test(file)

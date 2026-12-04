@@ -109,6 +109,7 @@ return [
 			'title' => 'Správce komentářů',
 			'description' => 'Schvaluje a maže komentáře blogu.',
 			'privileges' => [
+				'Backend:Admin' => ['default'],
 				'Backend:Blog' => ['default', 'approveComment', 'deleteComment'],
 			],
 		],
