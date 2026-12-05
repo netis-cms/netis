@@ -24,7 +24,9 @@ tools (integration test, `tools/release.mjs`) are described here, not in the REA
 `.github/integration/run.sh` creates a project with create-netis, runs `bin/project-setup`, PHPStan and the asset
 build, sets the website settings and an administrator, checks the front page, the sign-in and the administration,
 saves a static page, a blog article, user roles and a custom role through their forms and checks the columns
-(camelCase properties mapped to snake_case columns) and the edit forms.
+(camelCase properties mapped to snake_case columns) and the edit forms. `privileges.php` checks that every privilege
+of a signal or a form of all the packages has its description in `permissionLabels`: a signal without a privilege
+attribute of drago-ex/permission gets its own name as a privilege, so a forgotten `#[View]` fails here.
 - `MODE=released` uses Packagist, `MODE=main` the main branches of all drago-ex packages (the check before a release).
 - `PACKAGES_DIR` points to local clones, so unpushed changes are tested: from the workspace root
   `MODE=main PACKAGES_DIR=$PWD DB_PORT=3306 bash netis/.github/integration/run.sh`.

@@ -106,6 +106,31 @@ step "PHPStan"
 step "Assets"
 (cd "$APP" && npm install --no-audit --no-fund && npm run npm-loader && npm run vite:build)
 
+step "Application after install"
+# The state project-setup leaves after its questions: website settings and an administrator. Before the first
+# request, because project-settings reads its rows directly (the website name is in every layout).
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=integration-test-password
+sql() {
+	php -r '
+		[, $host, $port, $user, $password, $name, $query] = $argv;
+		$db = new mysqli($host, $user, $password, $name, (int) $port);
+		$db->query($query) or exit($db->error . "\n");
+	' "$DB_HOST" "$DB_PORT" "$DB_USER" "$DB_PASSWORD" "$DB_NAME" "$1"
+}
+# the first column of the first row of a query
+sql_value() {
+	php -r '
+		[, $host, $port, $user, $password, $name, $query] = $argv;
+		$db = new mysqli($host, $user, $password, $name, (int) $port);
+		$result = $db->query($query) or exit($db->error . "\n");
+		echo $result->fetch_row()[0] ?? "";
+	' "$DB_HOST" "$DB_PORT" "$DB_USER" "$DB_PASSWORD" "$DB_NAME" "$1"
+}
+sql "INSERT INTO settings (name, value) VALUES ('website', 'Netis integration'), ('description', 'Integration test')"
+# the administrator gets the admin role (user_roles of project-auth), as project-setup creates it
+(cd "$APP" && php vendor/bin/create-user admin "$ADMIN_EMAIL" "$ADMIN_PASSWORD" --admin)
+
 step "HTTP"
 start_server() {
 	# the upload limits of docker/php.ini (project-docker): with the PHP default of 2 MB, Nette Forms warn about
@@ -133,29 +158,6 @@ if [ "$status" != 200 ] || ! grep -q '<title>' "$WORK/index.html"; then
 	exit 1
 fi
 
-step "Application after install"
-# The state project-setup leaves after its questions: website settings and an administrator.
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=integration-test-password
-sql() {
-	php -r '
-		[, $host, $port, $user, $password, $name, $query] = $argv;
-		$db = new mysqli($host, $user, $password, $name, (int) $port);
-		$db->query($query) or exit($db->error . "\n");
-	' "$DB_HOST" "$DB_PORT" "$DB_USER" "$DB_PASSWORD" "$DB_NAME" "$1"
-}
-# the first column of the first row of a query
-sql_value() {
-	php -r '
-		[, $host, $port, $user, $password, $name, $query] = $argv;
-		$db = new mysqli($host, $user, $password, $name, (int) $port);
-		$result = $db->query($query) or exit($db->error . "\n");
-		echo $result->fetch_row()[0] ?? "";
-	' "$DB_HOST" "$DB_PORT" "$DB_USER" "$DB_PASSWORD" "$DB_NAME" "$1"
-}
-sql "INSERT INTO settings (name, value) VALUES ('website', 'Netis integration'), ('description', 'Integration test')"
-# the administrator gets the admin role (user_roles of project-auth), as project-setup creates it
-(cd "$APP" && php vendor/bin/create-user admin "$ADMIN_EMAIL" "$ADMIN_PASSWORD" --admin)
 
 BASE=http://127.0.0.1:$HTTP_PORT
 JAR=$WORK/cookies.txt
@@ -290,6 +292,10 @@ expect 200 'GET permissions of a role (AJAX: moderator, Backend:Blog)' \
 	"$(ajax "$BASE/admin/permission/roles?do=roles-authorization-resource&roles-authorization-role=moderator&roles-authorization-resource=Backend:Blog")"
 grep -q 'approveComment' "$WORK/page.html" || { echo 'The privileges of the blog are not offered.'; exit 1; }
 grep -q 'Approving comments\|Schvalování komentářů' "$WORK/page.html" || { echo 'The descriptions of the privileges are missing.'; exit 1; }
+
+# every privilege of a signal or a form of all the packages has its description: a signal without a privilege
+# attribute gets its own name as a privilege, so a forgotten #[View] shows up as a privilege nobody described
+php "$NETIS/.github/integration/privileges.php" "$APP" || exit 1
 
 echo
 echo "OK Netis integration test passed ($MODE)."
