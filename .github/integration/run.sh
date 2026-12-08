@@ -128,7 +128,7 @@ sql_value() {
 	' "$DB_HOST" "$DB_PORT" "$DB_USER" "$DB_PASSWORD" "$DB_NAME" "$1"
 }
 sql "INSERT INTO settings (name, value) VALUES ('website', 'Netis integration'), ('description', 'Integration test')"
-# the administrator gets the admin role (user_roles of project-auth), as project-setup creates it
+# the administrator gets the admin role (user_roles of project-permission), as project-setup creates it
 (cd "$APP" && php vendor/bin/create-user admin "$ADMIN_EMAIL" "$ADMIN_PASSWORD" --admin)
 
 step "HTTP"
@@ -277,7 +277,7 @@ expect 200 'GET /admin/permission/roles' "$(request -L "$BASE/admin/permission/r
 echo "POST role -> $(submit title name=moderator title='Comment moderator')"
 expect_same 'moderator,Comment moderator,1' 'roles name,title,active' 	"$(sql_value "SELECT CONCAT(name, ',', title, ',', active) FROM roles WHERE name = 'moderator'")"
 
-# the roles of a user are names in user_roles of project-auth; the edit shows the user readonly
+# the roles of a user are names in user_roles of project-permission; the edit shows the user readonly
 expect 200 'GET /admin/permission/users' "$(request -L "$BASE/admin/permission/users")"
 expect 200 'GET edit user roles (AJAX)' "$(ajax "$BASE/admin/permission/users?do=users-edit&users-id=$ADMIN_ID")"
 expect_same admin 'form userName' "$(form_tool value "$WORK/page.html" userName)"
